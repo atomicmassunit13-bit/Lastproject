@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>کُدِ روزانه</title>
+<meta name="claude:search" content="چک‌لیست برنامه‌ی روزانه‌ی درس، غذا و ورزش با ظاهر مانگای سیاه‌وسفید. کارهای انجام‌شده را تیک می‌زنی و پیشرفت روز را می‌بینی.">
+<link href="https://cdn.jsdelivr.net/npm/vazirmatn@33.0.3/Vazirmatn-font-face.css" rel="stylesheet">
+<style>
+:root{--ink:#0a0a0a;--paper:#fff;--tone:#e9e9e9;--red:#a30d12;color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--ink);color:var(--ink);font-family:Vazirmatn,Tahoma,sans-serif;line-height:1.7}
+main{max-width:520px;margin:0 auto;background:var(--paper);min-height:100vh;padding-bottom:40px}
+h1,h2{font-weight:900;line-height:1.25}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="boot"><canvas id="rain"></canvas><canvas class="eyecopy" width="720" height="360"></canvas><h2>کُدِ روزانه</h2><p>امروز چه کسی هستی؟ کسی که انجامش می‌دهد.</p><button type="button" id="enter">ورود به پرونده</button></div>
+<main>
+<nav><a href="#list">امروز</a><a href="#stat">آمار</a><a href="#notes">غلط‌ها</a><a href="#rules">قانون</a></nav>
+<style>
+.hero{position:relative;border-bottom:8px solid var(--ink)}
+.hero img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover}
+.title{background:var(--ink);color:var(--paper);padding:14px 18px 16px;clip-path:polygon(0 22px,100% 0,100% 100%,0 100%);padding-top:30px;margin-top:-30px;position:relative}
+.title h1{font-size:52px}
+.title p{opacity:.75;font-size:14px}
+</style>
+<header class="hero"><canvas id="eye" width="720" height="760" role="img" aria-label="چشم سرخ متحرک"></canvas></header>
+<div class="term" dir="ltr"><div><span>eye.js</span><span id="hud"></span><b>● LIVE</b></div><pre id="livecode"></pre></div>
+<div class="title"><h1>کُدِ روزانه</h1><p id="date">آرام. دقیق. بدون رد.</p></div>
+
+<style>
+.status{position:sticky;top:0;z-index:2;background:var(--paper);border-bottom:4px solid var(--ink);padding:10px 18px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:700}
+.row b{font-size:30px;font-weight:900}
+.slides{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;margin-top:4px}
+.slides i{height:18px;border:2px solid var(--ink);transition:background .25s}
+.slides i.on{background:var(--ink)}
+</style>
+<section class="status" aria-live="polite">
+<div class="row"><span id="msg">شکار امروز: تمرکز</span><b id="pct">۰٪</b></div>
+<div class="slides" id="slides"></div>
+</section>
+
+<style>
+h2{font-size:22px;margin:26px 18px 10px;padding-bottom:4px;border-bottom:3px solid var(--ink)}
+ul{list-style:none;padding:0 18px;display:grid;gap:8px}
+.task{display:grid;grid-template-columns:54px 1fr 28px;gap:10px;align-items:center;border:3px solid var(--ink);padding:10px;cursor:pointer;position:relative;background:var(--paper)}
+.task time{font-weight:900;font-variant-numeric:tabular-nums;font-size:15px}
+.task strong{display:block;font-size:16px}
+.task small{display:block;color:#444;font-size:13px}
+.task.study{box-shadow:-6px 6px 0 var(--ink);margin-left:6px}
+.task input{appearance:none;width:28px;height:28px;border:3px solid var(--ink);cursor:pointer;display:grid;place-content:center}
+.task input:checked{background:var(--ink)}
+.task input:checked::after{content:"✓";color:#fff;font-weight:900}
+.task input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.task.done{background:var(--tone)}
+.task.done strong{text-decoration:line-through;text-decoration-thickness:3px}
+.task.now{border-color:var(--red)}
+.task.now::before{content:"الان";position:absolute;top:-11px;right:8px;background:var(--red);color:#fff;font-size:11px;font-weight:700;padding:0 8px}
+</style>
+<section class="stats"><div><b id="streak">۰</b><small>روز پشت سر هم</small></div><div class="week" id="week"></div></section>
+<div id="list"></div>
+
+<style>
+.code{margin:28px 18px 0;background:var(--ink);color:var(--paper);padding:18px}
+.code h2{margin:0 0 10px;border-color:var(--paper)}
+.code ol{padding-right:20px;display:grid;gap:6px;font-size:14px}
+button{display:block;margin:20px auto 0;font:inherit;font-weight:700;background:var(--paper);border:3px solid var(--ink);padding:8px 20px;cursor:pointer}
+</style>
+<section class="code"><h2>قانون‌ها</h2><ol style="list-style-type:persian">
+<li>موقع درس، گوشی در اتاق دیگر.</li>
+<li>هر بلوک فقط یک درس.</li>
+<li>غلط‌ها را ثبت کن؛ مدرک‌ها نباید گم شوند.</li>
+<li>عقب افتادی؟ از بلوک فعلی ادامه بده، خوابت را قربانی نکن.</li>
+<li>ظاهر آرام، اتاق مرتب، میز خالی.</li><li>اول سخت‌ترین کار، بعد بقیه.</li><li>بهانه را بنویس، بعد با همان بهانه شروع کن.</li><li>هیچ روزی دو بار پشت هم صفر نمی‌شود.</li><li>نتیجه را نشان بده، درباره‌اش لاف نزن.</li><li>خودت را فقط با دیروزت مقایسه کن.</li>
+</ol></section>
+<section class="box" id="stat"><h2>آمار پرونده</h2>
+<div class="nums"><div><b id="hours">۰</b><small>ساعت مطالعه</small></div><div><b id="full">۰</b><small>روز کامل</small></div><div><b id="errs">۰</b><small>غلط ثبت‌شده</small></div></div>
+<p>۳۵ روز اخیر</p><div id="heat"></div>
+<p>شمارش تا امتحان</p><input id="exam" type="date" aria-label="تاریخ امتحان"><p id="countdown">تاریخ امتحان را انتخاب کن.</p></section>
+<section class="box" id="notes"><h2>دفتر غلط‌ها</h2>
+<form id="nf"><select id="subj" aria-label="درس"><option>ریاضی</option><option>شیمی</option><option>مهندسی نفت</option><option>زبان</option><option>زمین‌شناسی</option></select>
+<textarea id="note" rows="3" placeholder="کجا اشتباه کردم و راه درست چیست؟" aria-label="متن غلط"></textarea><button>ثبت مدرک</button></form>
+<input id="find" type="search" placeholder="جستجو" aria-label="جستجو در غلط‌ها"><div id="notelist"></div></section>
+<section class="box"><h2>پشتیبان</h2><textarea id="backup" rows="3" aria-label="متن پشتیبان" placeholder="متن پشتیبان"></textarea>
+<div class="nums"><button type="button" id="exp">ساخت و کپی</button><button type="button" id="imp">بازگردانی</button></div><p id="bmsg"></p></section>
+<section class="behave" id="rules"><h2>چطور رفتار کنم</h2><article><h3>آرامش</h3><ul><li>قبل از جواب دادن سه ثانیه مکث کن.</li><li>وقتی عصبانی شدی، تصمیم نگیر و پیام نده.</li><li>صدایت را پایین و ثابت نگه دار.</li></ul></article><article><h3>با آدم‌ها</h3><ul><li>کم بگو، دقیق بگو، راست بگو.</li><li>خوب گوش کن و وسط حرف کسی نپر.</li><li>مؤدب باش و سلام را فراموش نکن.</li><li>برای خانواده و دوستت هر روز وقت واقعی بگذار.</li><li>«نه» گفتن را محترمانه یاد بگیر.</li></ul></article><article><h3>نظم</h3><ul><li>سر وقت شروع کن، منتظر حوصله نباش.</li><li>هر چیز سر جای خودش برگردد.</li><li>قولی که به خودت دادی را جدی بگیر.</li></ul></article><article><h3>وقتی خراب شد</h3><ul><li>یک بلوک از دست رفت؟ بعدی را شروع کن.</li><li>خودت را سرزنش نکن؛ دلیلش را پیدا کن.</li><li>اگر چند روز حالت سنگین بود، با یک آدم مورد اعتماد حرف بزن.</li><li>جمعه‌ها می‌توانی برنامه را سبک‌تر کنی.</li></ul></article><article><h3>تمرکز</h3><ul><li>قبل از هر بلوک، هدفش را در یک جمله بگو.</li><li>روی میز فقط وسایل همان درس باشد.</li><li>فکر مزاحم را روی کاغذ بنویس و برگرد.</li><li>وسط بلوک دنبال چیز دیگری نرو.</li></ul></article><article><h3>گوشی</h3><ul><li>یک ساعت اول صبح بدون شبکه‌ی اجتماعی.</li><li>اعلان‌های غیرضروری خاموش.</li><li>گوشی سر میز غذا نیاید.</li><li>شب بیرون از تخت شارژ شود.</li></ul></article><article><h3>بدن</h3><ul><li>آب را در طول روز فراموش نکن.</li><li>بعد از ظهر دیگر قهوه نخور.</li><li>هیچ وعده‌ای را حذف نکن.</li><li>اگر جایی درد گرفت، تمرین را متوقف کن.</li><li>خواب بخشی از برنامه است.</li></ul></article><article><h3>ذهن</h3><ul><li>ترس از امتحان را با یک تست کوچک جواب بده.</li><li>اشتباه یک سرنخ است، حکم نیست.</li><li>هر هفته ببین چه چیزی جواب داد و همان را بیشتر کن.</li></ul></article></section>
+<button id="reset" type="button">پاک کردن تیک‌های امروز</button>
+<style>
+body{background:#050505 radial-gradient(#2a2a2a 1px,transparent 1.5px) 0 0/8px 8px}
+main{background:#0d0d0d;color:#fff;overflow:clip}
+.hero{background:#fff;border-bottom:0}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(#000 1px,transparent 1.6px) 0 0/6px 6px;-webkit-mask:linear-gradient(200deg,#000,transparent 40%);mask:linear-gradient(200deg,#000,transparent 40%);z-index:1}
+.hero::after{content:"پرونده‌ی امروز";position:absolute;top:22px;left:-46px;width:200px;text-align:center;transform:rotate(-45deg);background:var(--red);color:#fff;font-weight:900;font-size:13px;z-index:2}
+.title{background:#0d0d0d;border-top:0}
+.title h1{font-size:62px;text-shadow:-4px 3px 0 var(--red)}
+.status{background:#0d0d0d;border-bottom:3px solid var(--red)}
+.slides i{border:1px solid #fff;transform:skewX(-18deg)}
+.slides i.on{background:var(--red);border-color:var(--red)}
+h2{border:0;background:#fff;color:#000;display:inline-block;padding:2px 18px;transform:skewX(-10deg);box-shadow:8px 0 0 var(--red)}
+.task{display:block;padding:0;color:#000;cursor:auto;border:3px solid #fff;clip-path:none}
+.task.study{box-shadow:-6px 6px 0 var(--red)}
+.head{display:grid;grid-template-columns:54px 1fr 28px;gap:10px;align-items:center;padding:10px;cursor:pointer}
+.task .head time{border-left:3px solid #000}
+.task.done{background:#bbb}
+.task.done .head::after{content:"بسته شد";position:absolute;left:48px;top:14px;color:var(--red);border:3px solid var(--red);padding:0 8px;font-weight:900;transform:rotate(-12deg);background:#fff}
+.task.done .head strong{text-decoration:line-through}
+.task.now{border-color:var(--red);outline:3px solid var(--red)}
+details{border-top:2px dashed #000;padding:4px 10px;font-size:14px}
+summary{cursor:pointer;font-weight:700;font-size:13px}
+.step{display:flex;gap:8px;align-items:center;padding:6px 0;cursor:pointer}
+.task .step input{width:20px;height:20px;flex:none;border-width:2px}
+.step input:checked+span{text-decoration:line-through;color:#555}
+.code{background:#fff;color:#000;transform:rotate(-1deg);box-shadow:8px 8px 0 var(--red)}
+.code h2{display:block;box-shadow:none;background:#000;color:#fff}
+.behave>h2{margin-top:34px}
+.behave article{margin:0 18px 14px;border:3px solid #fff;padding:12px}
+.behave h3{font-weight:900;border-right:8px solid var(--red);padding-right:8px;margin-bottom:6px}
+.behave ul{padding:0;gap:4px;font-size:14px}
+.behave li::before{content:"— ";color:var(--red);font-weight:900}
+button{background:var(--red);color:#fff;border-color:#fff}
+</style>
+<style>
+.stats{display:flex;gap:14px;align-items:stretch;margin:18px 18px 0;border:3px solid #fff;padding:12px}
+.stats>div:first-child{text-align:center;min-width:90px}
+.stats b{display:block;font-size:44px;line-height:1.2;color:var(--red)}
+.stats small{font-size:11px}
+.week{flex:1;display:grid;grid-template-columns:repeat(7,1fr);gap:5px;align-items:end;text-align:center;font-size:11px}
+.week span{display:block;height:56px;border:1px solid #666;position:relative;margin-bottom:2px}
+.week i{position:absolute;bottom:0;left:0;right:0;background:var(--red)}
+.go{margin:0 10px 10px;background:#000;color:#fff;border:0;padding:8px;width:calc(100% - 20px)}
+#focus{position:fixed;inset:0;z-index:9;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center}
+#focus[hidden]{display:none}
+#focus img{width:min(100%,420px);aspect-ratio:2.4/1;object-fit:cover;object-position:50% 52%;border:4px solid var(--red)}
+#left{font-size:72px;font-weight:900;font-variant-numeric:tabular-nums;direction:ltr}
+</style>
+<div id="focus" hidden role="dialog" aria-label="حالت تمرکز"><canvas class="eyecopy" width="720" height="360"></canvas><h3 id="fname"></h3><div id="left"></div><p>گوشی را کنار بگذار. فقط همین کار.</p><button id="stop" type="button">خروج</button></div>
+<style>
+html{scroll-behavior:smooth}
+nav{display:flex;background:#fff}
+nav a{flex:1;text-align:center;color:#000;font-weight:900;text-decoration:none;padding:10px 0;border-left:2px solid #000}
+.box{margin:30px 18px 0;border:3px solid #fff;padding:14px;box-shadow:-7px 7px 0 var(--red);scroll-margin-top:90px}
+.box h2{margin:0 0 14px}
+.box input,.box textarea,.box select{width:100%;font:inherit;background:#000;color:#fff;border:2px solid #fff;padding:8px;margin-bottom:8px}
+.box button{margin:4px auto}
+.nums{display:flex;gap:8px;text-align:center}
+.nums>div{flex:1;border:2px solid #fff;padding:6px}
+.nums b{display:block;font-size:30px;color:var(--red)}
+#heat{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:14px}
+#heat i{aspect-ratio:1;border:1px solid #555;background:var(--red)}
+.note{background:#fff;color:#000;padding:8px 10px;margin-top:8px;border-right:8px solid var(--red);white-space:pre-wrap;overflow-wrap:anywhere}
+.note button{margin:6px 0 0;padding:0 10px;font-size:12px}
+#boot{position:fixed;inset:0;z-index:20;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px}
+#boot[hidden]{display:none}
+#boot canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.35}
+#boot>:not(canvas){position:relative}
+#boot img{width:min(100%,420px);aspect-ratio:2.2/1;object-fit:cover;object-position:50% 52%;border-block:5px solid var(--red);animation:open 1.2s ease-out}
+#boot h2{font-size:44px;transform:none}
+@keyframes open{from{clip-path:inset(50% 0)}to{clip-path:inset(0 0)}}
+.hero img{animation:zoom 1.6s ease-out}
+@keyframes zoom{from{transform:scale(1.15)}}
+.hero{background:#050001}
+.hero canvas{display:block;width:100%;height:auto;touch-action:pan-y}
+#boot .eyecopy,#focus .eyecopy{width:min(100%,420px);aspect-ratio:2/1;border-block:4px solid var(--red)}
+#boot canvas.eyecopy{position:relative;inset:auto;height:auto;opacity:1}
+#boot .eyecopy{animation:open 1.2s ease-out}
+.term{background:#090204;border-block:2px solid var(--red);text-align:left;font:10px/1.6 monospace;color:#d99}
+.term div{display:flex;justify-content:space-between;padding:4px 10px;border-bottom:1px solid #411}
+.term b{color:#ff2838;animation:blink 1s steps(2) infinite}
+.term pre{height:125px;overflow:hidden;padding:6px 10px;font:inherit;white-space:pre}
+.title{clip-path:none;margin-top:0;padding-top:16px}
+.title h1{animation:glitch 4s steps(1) infinite}
+.task{transition:transform .2s,box-shadow .2s}
+.task:active{transform:scale(.97)}
+.task.now{animation:pulse 1.4s ease-in-out infinite}
+.slides i.on{box-shadow:0 0 10px #ff1f2d}
+.box,.stats{background:linear-gradient(160deg,#1c0306,#0a0a0a 60%)}
+.spark{position:fixed;z-index:30;pointer-events:none;color:#ff2030;font:900 16px monospace;text-shadow:0 0 8px #f00;animation:fly .8s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(180deg);opacity:0}}
+@keyframes blink{50%{opacity:.2}}
+@keyframes pulse{50%{box-shadow:0 0 22px 6px #c00}}
+@keyframes glitch{0%,100%{text-shadow:-4px 3px 0 var(--red)}92%{text-shadow:5px 0 0 #f00,-5px 0 0 #0cf}94%{text-shadow:-7px 2px 0 #f00,4px -2px 0 #fff}96%{text-shadow:-4px 3px 0 var(--red)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+
+</main>
+<script>
+const plan=[
+["صبح",[
+["06:30","بیدار شدن و آیین صبح","آب، شست‌وشوی صورت، لباس مرتب"],
+["06:45","صبحانه‌ی دکستری","تخم‌مرغ، گوشت یا سوسیس، آب پرتقال، قهوه"],
+["07:15","ریاضی ۱","۹۰ دقیقه · درس‌نامه و مثال",1],
+["09:00","ریاضی ۲","۹۰ دقیقه · فقط حل مسئله",1],
+["10:45","شیمی","۲ ساعت · مفهوم و تست",1]]],
+["ظهر و عصر",[
+["12:45","ناهار و استراحت","مرغ یا گوشت، برنج، سالاد · ۲۰ دقیقه چرت"],
+["13:45","مهندسی نفت","۹۰ دقیقه",1],
+["15:15","میان‌وعده","یک دونات جایزه، مثل دکستر در اداره"],
+["15:30","زبان","۹۰ دقیقه · لغت، متن، شنیداری",1],
+["17:15","ورزش","۲ ساعت · گرم کردن، تمرین، سرد کردن"]]],
+["شب",[
+["19:15","دوش و شام","استیک یا ماهی و سبزیجات"],
+["20:15","زمین‌شناسی","۴۵ دقیقه",1],
+["21:00","بایگانی مدرک‌ها","۳۰ دقیقه · مرور غلط‌های ریاضی و شیمی",1],
+["21:30","وقت خودت","پیاده‌روی، موسیقی یا سریال"],
+["22:30","گزارش شب","برنامه‌ی فردا، مرتب کردن میز"],
+["23:00","خواب","۷ ساعت و نیم · گوشی خاموش"]]]];
+const steps={
+"06:30":["بلند شدن بدون اسنوز","یک لیوان آب","شستن صورت و مسواک","مرتب کردن تخت","لباس تمیز و یک‌رنگ"],
+"06:45":["۲ تخم‌مرغ + گوشت یا سوسیس","نان و آب پرتقال","قهوه یا چای","بدون گوشی"],
+"07:15":["۱۰ دقیقه: مرور فرمول‌ها","۳۵ دقیقه: درس‌نامه‌ی مبحث امروز","۵ دقیقه استراحت","۴۰ دقیقه: حل مثال بدون نگاه به جواب"],
+"09:00":["۴۰ دقیقه: تست زمان‌دار","۵ دقیقه استراحت","۳۰ دقیقه: تحلیل جواب‌ها","۱۵ دقیقه: نوشتن غلط‌ها در دفتر"],
+"10:45":["۴۵ دقیقه: مفهوم و واکنش‌ها","۱۰ دقیقه استراحت","۴۵ دقیقه: تمرین و تست","۲۰ دقیقه: خلاصه در یک صفحه"],
+"12:45":["پروتئین، برنج و سالاد","۲۰ دقیقه چرت با زنگ","دور از میز درس"],
+"13:45":["۱۰ دقیقه: مرور جلسه‌ی قبل","۴۵ دقیقه: مطالعه‌ی مبحث","۲۵ دقیقه: مسئله یا نمودار","۱۰ دقیقه: ۵ نکته‌ی کلیدی"],
+"15:15":["یک دونات یا میوه","آب بخور و کمی راه برو"],
+"15:30":["۲۰ دقیقه: ۲۰ لغت + مرور دیروز","۳۰ دقیقه: متن و نکته‌ها","۲۰ دقیقه: شنیداری","۲۰ دقیقه: بلند حرف زدن یا نوشتن"],
+"17:15":["۱۵ دقیقه گرم کردن","۷۵ دقیقه تمرین اصلی","۲۰ دقیقه هوازی سبک","۱۰ دقیقه سرد کردن و کشش"],
+"19:15":["دوش","استیک یا ماهی و سبزیجات","۱۰ دقیقه پیاده‌روی سبک"],
+"20:15":["۲۵ دقیقه: مطالعه","۱۰ دقیقه: شکل‌ها و اسم‌ها","۱۰ دقیقه: بازگویی از حفظ"],
+"21:00":["غلط‌های ریاضی را دوباره حل کن","واکنش‌های سخت شیمی","علامت زدن موارد مرور فردا"],
+"21:30":["پیاده‌روی یا موسیقی","حداکثر یک قسمت سریال"],
+"22:30":["۳ کار انجام‌شده را بنویس","۳ هدف فردا","کیف، لباس و میز آماده","گوشی روی شارژ، دور از تخت"],
+"23:00":["اتاق تاریک و خنک","بدون صفحه‌نمایش"]};
+const fa=s=>String(s).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
+// روز از ساعت ۴ صبح عوض می‌شود
+const dayKey=()=>{const d=new Date(Date.now()-4*36e5);return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
+let key,done={};
+const list=document.getElementById("list"),slides=document.getElementById("slides"),items=[];
+plan.forEach(([name,tasks])=>{
+ list.insertAdjacentHTML("beforeend",`<h2>${name}</h2><ul></ul>`);
+ const ul=list.lastElementChild;
+ tasks.forEach(([t,title,sub,study])=>{
+  const li=document.createElement("li");
+  const id="t"+t.replace(":","");
+  li.innerHTML=`<div class="task${study?" study":""}"><label class="head"><time>${fa(t)}</time><span><strong>${title}</strong><small>${sub}</small></span><input type="checkbox" id="${id}"></label><details><summary>جزئیات (${fa(steps[t].length)} مرحله)</summary>${steps[t].map((x,n)=>`<label class="step"><input type="checkbox" id="${id}-${n}"><span>${x}</span></label>`).join("")}</details></div>`;
+  ul.append(li);slides.append(document.createElement("i"));
+  items.push({t,box:li.querySelector(".head input"),el:li.firstChild,subs:[...li.querySelectorAll(".step input")]});
+ });
+});
+function load(){key="code:"+dayKey();done={};try{done=JSON.parse(localStorage.getItem(key))||{}}catch(e){}
+ items.forEach(i=>[i.box,...i.subs].forEach(b=>b.checked=!!done[b.id]));
+ try{document.getElementById("date").textContent=new Intl.DateTimeFormat("fa-IR",{weekday:"long",day:"numeric",month:"long"}).format(new Date(Date.now()-4*36e5))+" · آرام. دقیق. بی‌صدا."}catch(e){}
+ draw()}
+function save(){try{localStorage.setItem(key,JSON.stringify(done))}catch(e){}}
+function draw(){stats();let n=0;items.forEach(i=>{i.el.classList.toggle("done",i.box.checked);if(i.box.checked)n++});
+ [...slides.children].forEach((s,k)=>s.classList.toggle("on",k<n));
+ const p=Math.round(n/items.length*100);
+ document.getElementById("pct").textContent=fa(p)+"٪";
+ document.getElementById("msg").textContent=p==100?"پرونده‌ی امروز بسته شد.":p>=50?"نصف راه رد شد. تمیز ادامه بده.":n?"خوب پیش می‌روی.":"هدف امروز: تمرکز";
+}
+function now(){if(key!=="code:"+dayKey())load();
+ const d=new Date(),m=d.getHours()*60+d.getMinutes(),mins=items.map(i=>+i.t.slice(0,2)*60+ +i.t.slice(3));
+ let c=-1;mins.forEach((x,k)=>{if(m>=x)c=k});if(m<mins[0])c=items.length-1;
+ items.forEach((i,k)=>i.el.classList.toggle("now",k===c))}
+items.forEach(i=>[i.box,...i.subs].forEach(b=>b.addEventListener("change",()=>{
+ if(b===i.box)i.subs.forEach(x=>x.checked=b.checked);else i.box.checked=i.subs.every(x=>x.checked);
+ [i.box,...i.subs].forEach(x=>done[x.id]=x.checked);save();draw()})));
+document.getElementById("reset").onclick=()=>{done={};save();items.forEach(i=>[i.box,...i.subs].forEach(b=>b.checked=false));draw()};
+// استریک، هفته و تایمر تمرکز
+function ratio(ago){const d=new Date(Date.now()-4*36e5-ago*864e5);try{const o=JSON.parse(localStorage.getItem("code:"+d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()))||{};return [items.filter(i=>o[i.box.id]).length/items.length,d]}catch(e){return [0,d]}}
+function stats(){let n=0;for(let a=1;a<400&&ratio(a)[0]>=.8;a++)n++;if(ratio(0)[0]>=.8)n++;
+ document.getElementById("streak").textContent=fa(n);
+ document.getElementById("week").innerHTML=[6,5,4,3,2,1,0].map(a=>{const [r,d]=ratio(a);return `<div><span><i style="height:${r*100}%"></i></span>${["ی","د","س","چ","پ","ج","ش"][d.getDay()]}</div>`}).join("")}
+const mins={"07:15":90,"09:00":90,"10:45":120,"13:45":90,"15:30":90,"17:15":120,"20:15":45,"21:00":30};
+const F=document.getElementById("focus");let timer;
+function focusOn(name,end){F.hidden=false;document.getElementById("fname").textContent=name;
+ try{localStorage.setItem("code-focus",JSON.stringify({name,end}))}catch(e){}
+ const tick=()=>{const s=Math.max(0,Math.round((end-Date.now())/1000));document.getElementById("left").textContent=s?fa(String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")):"تمام ✓"};
+ clearInterval(timer);tick();timer=setInterval(tick,500)}
+items.forEach(i=>{const m=mins[i.t];if(!m)return;const b=document.createElement("button");b.type="button";b.className="go";b.textContent="▶ شروع تمرکز، "+fa(m)+" دقیقه";
+ b.onclick=()=>focusOn(i.el.querySelector("strong").textContent,Date.now()+m*6e4);i.el.append(b)});
+document.getElementById("stop").onclick=()=>{F.hidden=true;clearInterval(timer);try{localStorage.removeItem("code-focus")}catch(e){}};
+try{const f=JSON.parse(localStorage.getItem("code-focus"));if(f&&f.end>Date.now())focusOn(f.name,f.end)}catch(e){}
+load();now();setInterval(now,60000);
+</script>
+<script>
+const $=id=>document.getElementById(id);
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+
+// صفحه‌ی ورود و باران
+const cv=$("rain"),cx=cv.getContext("2d");cv.width=400;cv.height=800;
+const drops=Array.from({length:110},()=>[Math.random()*400,Math.random()*800,8+Math.random()*14]);
+(function rain(){if($("boot").hidden)return;cx.clearRect(0,0,400,800);cx.strokeStyle="#fff";
+ drops.forEach(d=>{cx.beginPath();cx.moveTo(d[0],d[1]);cx.lineTo(d[0]-2,d[1]+d[2]*2);cx.stroke();d[1]=(d[1]+d[2])%800});
+ if(!matchMedia("(prefers-reduced-motion:reduce)").matches)requestAnimationFrame(rain)})();
+$("enter").onclick=()=>$("boot").hidden=true;
+
+// آمار
+function deep(){const study=["07:15","09:00","10:45","13:45","15:30","20:15","21:00"];let m=0,full=0;const heat=[];
+ let keys=[];try{keys=Object.keys(localStorage).filter(k=>k.startsWith("code:"))}catch(e){}
+ keys.forEach(k=>{const o=get(k,{});let n=0;items.forEach(i=>{if(o[i.box.id]){n++;if(study.includes(i.t))m+=mins[i.t]}});if(n===items.length)full++});
+ for(let a=34;a>=0;a--){const r=ratio(a)[0];heat.push(`<i style="opacity:${.12+r*.88}" title="${fa(Math.round(r*100))}٪"></i>`)}
+ $("heat").innerHTML=heat.join("");$("hours").textContent=fa(Math.round(m/6)/10);$("full").textContent=fa(full);$("errs").textContent=fa(get("code-notes",[]).length)}
+
+// امتحان
+function exam(){const v=$("exam").value;if(!v)return;const n=Math.ceil((new Date(v+"T00:00")-Date.now())/864e5);
+ $("countdown").textContent=n>0?fa(n)+" روز مانده.":n===0?"امروز روز امتحان است.":"این تاریخ گذشته است."}
+$("exam").value=get("code-exam","");$("exam").onchange=()=>{put("code-exam",$("exam").value);exam()};exam();
+
+// دفتر غلط‌ها
+function notes(){const q=$("find").value.trim(),all=get("code-notes",[]),box=$("notelist");box.textContent=all.length?"":"هنوز غلطی ثبت نشده.";
+ all.filter(n=>(n.s+" "+n.x).includes(q)).forEach(n=>{const d=document.createElement("div");d.className="note";d.textContent=n.s+" · "+n.d+"\n"+n.x+"\n";
+  const b=document.createElement("button");b.type="button";b.textContent="حذف";b.onclick=()=>{put("code-notes",get("code-notes",[]).filter(z=>z.id!==n.id));notes();deep()};d.append(b);box.append(d)})}
+$("note").value=get("code-draft","");$("note").oninput=()=>put("code-draft",$("note").value);
+$("nf").onsubmit=e=>{e.preventDefault();const x=$("note").value.trim();if(!x)return;
+ put("code-notes",[{id:Date.now(),s:$("subj").value,x,d:new Date().toLocaleDateString("fa-IR")},...get("code-notes",[])]);$("note").value="";put("code-draft","");notes();deep()};
+$("find").oninput=notes;
+
+// پشتیبان
+$("exp").onclick=()=>{const o={};try{Object.keys(localStorage).filter(k=>k.startsWith("code")).forEach(k=>o[k]=localStorage.getItem(k))}catch(e){}
+ $("backup").value=JSON.stringify(o);$("backup").select();navigator.clipboard?.writeText($("backup").value).then(()=>$("bmsg").textContent="کپی شد.",()=>$("bmsg").textContent="متن را دستی کپی کن.")};
+$("imp").onclick=()=>{try{const o=JSON.parse($("backup").value);Object.entries(o).forEach(([k,v])=>{if(k.startsWith("code"))localStorage.setItem(k,v)});load();notes();deep();$("bmsg").textContent="برگشت."}catch(e){$("bmsg").textContent="متن پشتیبان درست نیست. کل متن را دوباره بچسبان."}};
+
+// زنگ پایان تمرکز
+let ac,bell;
+const baseFocus=focusOn;
+focusOn=(name,end)=>{baseFocus(name,end);clearTimeout(bell);bell=setTimeout(()=>{if(F.hidden||!ac)return;[0,.4,.8].forEach(t=>{const o=ac.createOscillator();o.connect(ac.destination);o.frequency.value=880;o.start(ac.currentTime+t);o.stop(ac.currentTime+t+.2)})},end-Date.now())};
+document.addEventListener("click",()=>{try{ac=ac||new AudioContext();ac.resume()}catch(e){}});
+const baseDraw=draw;draw=()=>{baseDraw();deep()};
+notes();deep();
+</script>
+<style>
+.bar{height:12px;border:1px solid #fff;margin:2px 0 10px}.bar i{display:block;height:100%;background:var(--red);margin:0}
+.chap{display:flex;gap:6px;align-items:center;border-bottom:1px dashed #666;padding:4px 0}
+.chap span{flex:1;overflow-wrap:anywhere}.box .chap button,.note button{margin:0;padding:2px 10px;font-size:12px}
+.acts{display:flex;gap:6px}
+#rank{font-size:22px;font-weight:900;text-align:center}
+#pause{margin:0}
+</style>
+<script>
+(()=>{
+const SUB=["ریاضی","شیمی","مهندسی نفت","زبان","زمین‌شناسی"],DAY=864e5;
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+const btn=(text,fn)=>{const b=el("button",text);b.type="button";b.onclick=fn;return b};
+const box=(title,html)=>{const s=el("section",null,"box");s.innerHTML="<h2>"+title+"</h2>"+html;$("notes").before(s);return s};
+const options=SUB.map(x=>"<option>"+x+"</option>").join("");
+
+box("رتبه",'<p id="rank"></p><div class="bar"><i id="xpbar"></i></div><p id="xp"></p>');
+box("تمرکز واقعی، ۷ روز",'<div id="focusbars"></div>');
+box("سرفصل‌ها",'<form id="cf"><select id="csub" aria-label="درس">'+options+'</select><input id="cname" placeholder="نام فصل یا مبحث" aria-label="نام فصل"><button>افزودن فصل</button></form><div id="chaps"></div>');
+box("مرور امروز",'<div id="due"></div>');
+box("دیر بیدار شدی؟",'<p>ساعت شروع امروز را بده تا کل برنامه جابه‌جا شود.</p><input type="time" id="wake" aria-label="ساعت شروع امروز">');
+
+// امتیاز
+const ranks=["تازه‌وارد","منضبط","دقیق","بی‌خطا","استاد کُد"];
+function xp(){let p=0;try{Object.keys(localStorage).filter(k=>k.startsWith("code:")).forEach(k=>{const o=get(k,{});p+=items.filter(i=>o[i.box.id]).length*10})}catch(e){}
+ Object.values(get("code-log",{})).forEach(d=>Object.values(d).forEach(m=>p+=Math.floor(m)));
+ p+=get("code-chaps",[]).filter(c=>c.st===2).length*50;
+ const l=Math.min(4,Math.floor(p/1500));$("rank").textContent=ranks[l];
+ $("xpbar").style.width=(l===4?100:p%1500/15)+"%";$("xp").textContent=fa(p)+" امتیاز"+(l<4?"، "+fa((l+1)*1500-p)+" تا رتبه‌ی بعد":"")}
+
+// سرفصل‌ها
+const states=["نخوانده","خوانده","مسلط"];
+function chaps(){const all=get("code-chaps",[]),root=$("chaps");root.textContent="";
+ SUB.forEach(s=>{const list=all.filter(c=>c.s===s);if(!list.length)return;
+  const pct=Math.round(list.reduce((a,c)=>a+c.st,0)/(list.length*2)*100);
+  root.append(el("strong",s+"، "+fa(pct)+"٪"));const bar=el("div",null,"bar"),i=el("i");i.style.width=pct+"%";bar.append(i);root.append(bar);
+  list.forEach(c=>{const r=el("div",null,"chap");r.append(el("span",c.n),
+   btn(states[c.st],()=>{c.st=(c.st+1)%3;put("code-chaps",all);chaps();xp()}),
+   btn("حذف",()=>{put("code-chaps",all.filter(z=>z!==c));chaps();xp()}));root.append(r)})})}
+$("cf").onsubmit=e=>{e.preventDefault();const n=$("cname").value.trim();if(!n)return;
+ put("code-chaps",[...get("code-chaps",[]),{s:$("csub").value,n,st:0}]);$("cname").value="";chaps()};
+
+// مرور فاصله‌دار
+const gaps=[1,3,7,16,35];
+function due(){const all=get("code-notes",[]),list=all.filter(n=>(n.due||0)<=Date.now()),root=$("due");
+ root.textContent=list.length?fa(list.length)+" مورد منتظر مرور است. اول خودت حل کن، بعد جواب بده.":"امروز چیزی برای مرور نیست.";
+ list.slice(0,5).forEach(n=>{const d=el("div",n.s+"\n"+n.x+"\n","note"),a=el("div",null,"acts");
+  const mark=ok=>{n.lv=ok?Math.min((n.lv||0)+1,5):0;n.due=Date.now()+(ok?gaps[n.lv-1]:1)*DAY;put("code-notes",all);due()};
+  a.append(btn("بلد بودم",()=>mark(true)),btn("بلد نبودم",()=>mark(false)));d.append(a);root.append(d)})}
+$("nf").addEventListener("submit",()=>setTimeout(due));
+$("notelist").addEventListener("click",()=>setTimeout(due));
+
+// ثبت تمرکز و توقف موقت
+const dk=ago=>{const d=new Date(Date.now()-4*36e5-ago*DAY);return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
+let ses=null,paused=0,current="";
+function log(){if(!ses)return;const s=SUB.find(x=>ses.name.startsWith(x)),m=(Math.min(Date.now(),ses.end)-ses.start)/6e4;
+ if(s&&m>0){const o=get("code-log",{}),k=dk(0);o[k]=o[k]||{};o[k][s]=(o[k][s]||0)+m;put("code-log",o)}ses=null;bars();xp()}
+function bars(){const o=get("code-log",{}),t={};for(let a=0;a<7;a++)Object.entries(o[dk(a)]||{}).forEach(([s,m])=>t[s]=(t[s]||0)+m);
+ const max=Math.max(60,...Object.values(t)),root=$("focusbars");root.textContent="";
+ SUB.forEach(s=>{const m=Math.floor(t[s]||0),bar=el("div",null,"bar"),i=el("i");i.style.width=m/max*100+"%";bar.append(i);root.append(el("span",s+"، "+fa(m)+" دقیقه"),bar)})}
+const prev=focusOn;
+focusOn=(name,end)=>{log();prev(name,end);current=name;paused=0;$("pause").textContent="توقف موقت";ses={name,end,start:Date.now()}};
+const pause=btn("توقف موقت",()=>{
+ if(paused){focusOn(current,Date.now()+paused);return}
+ if(!ses||ses.end<=Date.now())return;
+ paused=ses.end-Date.now();log();clearInterval(timer);clearTimeout(bell);try{localStorage.removeItem("code-focus")}catch(e){}
+ pause.textContent="ادامه"});
+pause.id="pause";$("stop").before(pause);
+$("stop").addEventListener("click",()=>{log();clearTimeout(bell);paused=0});
+addEventListener("pagehide",()=>{if(ses){const n=ses.name,e=ses.end;log();ses={name:n,end:e,start:Date.now()}}});
+if(!F.hidden){const f=get("code-focus",null);if(f)focusOn(f.name,f.end)}
+
+// جابه‌جایی برنامه
+const toMin=t=>+t.slice(0,2)*60+ +t.slice(3);
+const hm=m=>String(Math.floor(m/60)%24).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+let shift=0;
+function mark(){const d=new Date(),rel=(d.getHours()*60+d.getMinutes()-toMin("06:30")-shift+2880)%1440;
+ let c=0;items.forEach((i,k)=>{if(rel>=toMin(i.t)-390)c=k});items.forEach((i,k)=>i.el.classList.toggle("now",k===c))}
+function apply(){const w=get("code-wake",null);shift=w&&w.day===dk(0)?toMin(w.v)-390:0;$("wake").value=shift?w.v:"";
+ items.forEach(i=>i.el.querySelector("time").textContent=fa(hm((toMin(i.t)+shift+1440)%1440)));mark()}
+$("wake").onchange=()=>{put("code-wake",{day:dk(0),v:$("wake").value||"06:30"});apply()};
+now=()=>{if(key!=="code:"+dayKey())load();apply()};
+setInterval(apply,60000);
+
+const d0=draw;draw=()=>{d0();xp()};
+$("imp").addEventListener("click",()=>{chaps();due();bars();xp();apply()});
+chaps();due();bars();xp();apply();
+})();
+</script>
+<style>.cups{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}.box .cups button{margin:0;padding:8px 0;background:#000}.box .cups button.on{background:var(--red)}</style>
+<script>
+(()=>{
+const day=ago=>{const d=new Date(Date.now()-4*36e5-ago*864e5);return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
+const box=(title,html)=>{const s=document.createElement("section");s.className="box";s.innerHTML="<h2>"+title+"</h2>"+html;$("notes").before(s)};
+box("آب و خواب",'<p id="wtext"></p><div class="cups" id="cups"></div><p>دیشب چند ساعت خوابیدی؟</p><input type="number" id="sleep" min="0" max="14" step="0.5" inputmode="decimal" aria-label="ساعت خواب"><p id="stext"></p>');
+box("گزارش هفته",'<div id="report"></div>');
+box("یادآور روی گوشی",'<p>برنامه را به تقویم گوشی اضافه کن تا حتی وقتی سایت بسته است زنگ بزند.</p><button type="button" id="ics">دانلود فایل تقویم</button>');
+
+const body=()=>get("code-body",{});
+function setBody(k,v){const o=body(),d=day(0);o[d]={...o[d],[k]:v};put("code-body",o);health();report()}
+function health(){const t=body()[day(0)]||{},w=t.w||0;
+ $("cups").innerHTML="";for(let n=1;n<=8;n++){const b=document.createElement("button");b.type="button";b.textContent=fa(n);b.className=n<=w?"on":"";b.setAttribute("aria-pressed",n<=w);b.onclick=()=>setBody("w",n===w?n-1:n);$("cups").append(b)}
+ $("wtext").textContent=fa(w)+" از ۸ لیوان آب";$("sleep").value=t.s??"";
+ $("stext").textContent=t.s==null?"":t.s<7?"کم خوابیدی. امشب زودتر بخواب.":"خوابت خوب بوده."}
+$("sleep").onchange=()=>{const v=parseFloat($("sleep").value);setBody("s",v>=0&&v<=14?v:null)};
+
+function report(){const log=get("code-log",{}),b=body(),sub={"ریاضی":0,"شیمی":0,"مهندسی نفت":0,"زبان":0,"زمین‌شناسی":0};let done=0,days=0,sl=[];
+ for(let a=0;a<7;a++){const r=ratio(a)[0];if(r>0){done+=r;days++}Object.entries(log[day(a)]||{}).forEach(([s,m])=>sub[s]+=m);const s=b[day(a)]?.s;if(s!=null)sl.push(s)}
+ const total=Object.values(sub).reduce((x,y)=>x+y,0),low=Object.keys(sub).sort((x,y)=>sub[x]-sub[y])[0];
+ const lines=["میانگین انجام کارها: "+fa(days?Math.round(done/days*100):0)+"٪","تمرکز با تایمر: "+fa(Math.round(total/6)/10)+" ساعت",
+  total?"کمترین تمرکز: "+low:"هنوز با تایمر چیزی نخوانده‌ای.",sl.length?"میانگین خواب: "+fa((sl.reduce((x,y)=>x+y)/sl.length).toFixed(1))+" ساعت":"خواب ثبت نشده."];
+ $("report").innerHTML=lines.map(l=>"<p>"+l+"</p>").join("")}
+
+// فایل تقویم با زنگ روزانه
+$("ics").onclick=()=>{const p=n=>String(n).padStart(2,"0"),d=new Date(),date=d.getFullYear()+p(d.getMonth()+1)+p(d.getDate());
+ const ev=items.map(i=>["BEGIN:VEVENT","UID:code-"+i.box.id+"@daily","DTSTAMP:"+date+"T000000Z","DTSTART:"+date+"T"+i.t.replace(":","")+"00","DURATION:PT15M","RRULE:FREQ=DAILY","SUMMARY:"+i.el.querySelector("strong").textContent,"BEGIN:VALARM","TRIGGER:PT0M","ACTION:DISPLAY","DESCRIPTION:کد روزانه","END:VALARM","END:VEVENT"].join("\r\n"));
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//code//daily//FA",...ev,"END:VCALENDAR"].join("\r\n")],{type:"text/calendar"}));a.download="daily-code.ics";a.click()};
+
+// کار بدون اینترنت
+if("serviceWorker" in navigator&&location.hostname.endsWith("github.io")){
+ const l=document.createElement("link");l.rel="manifest";l.href="manifest.json";document.head.append(l);
+ navigator.serviceWorker.register("sw.js").catch(()=>{})}
+const d0=draw;draw=()=>{d0();report()};
+$("imp").addEventListener("click",()=>{health();report()});
+health();report();
+})();
+</script>
+<script src="eye.js"></script>
+</body>
+</html>
